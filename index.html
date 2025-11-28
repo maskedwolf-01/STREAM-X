@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STREAM X | Beyond Entertainment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Manrope', 'sans-serif'] },
+                    colors: {
+                        'x-bg': '#0a0a0f',        /* Deepest Void */
+                        'x-panel': '#13131f',     /* Panel BG */
+                        'x-accent': '#6366f1',    /* Indigo Accent */
+                        'x-teal': '#2dd4bf',      /* Teal Glow */
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 3s infinite',
+                    },
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { boxShadow: '0 0 10px rgba(99, 102, 241, 0.2)' },
+                            '50%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.6)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0f; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
+        
+        /* Glass Effect */
+        .glass {
+            background: rgba(19, 19, 31, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Card Hover Zoom */
+        .poster-card { transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+        .poster-card:hover { transform: scale(1.05); z-index: 10; box-shadow: 0 10px 40px -10px rgba(99, 102, 241, 0.5); }
+    </style>
+</head>
+<body class="bg-x-bg text-gray-200 overflow-x-hidden flex">
+
+    <aside class="fixed left-0 top-0 h-full w-20 md:w-64 bg-x-panel border-r border-white/5 flex flex-col z-50 transition-all duration-300">
+        <div class="h-20 flex items-center justify-center md:justify-start md:px-8 border-b border-white/5">
+            <div class="w-10 h-10 bg-gradient-to-br from-x-accent to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i class="fas fa-play text-white text-xs"></i>
+            </div>
+            <span class="hidden md:block ml-4 font-extrabold text-xl text-white tracking-wide">STREAM <span class="text-x-accent">X</span></span>
+        </div>
+
+        <nav class="flex-1 py-8 space-y-2 px-2 md:px-4">
+            <button onclick="setView('home')" class="nav-item active w-full flex items-center gap-4 px-4 py-3 rounded-xl text-white bg-white/10 transition-all hover:bg-white/5">
+                <i class="fas fa-home text-lg"></i> <span class="hidden md:block font-semibold">Home</span>
+            </button>
+            <button onclick="setView('movies')" class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fas fa-film text-lg"></i> <span class="hidden md:block font-semibold">Movies</span>
+            </button>
+            <button onclick="setView('series')" class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fas fa-tv text-lg"></i> <span class="hidden md:block font-semibold">Series</span>
+            </button>
+            <button onclick="setView('favorites')" class="nav-item w-full flex items-center gap-4 px-4 py-3 rounded-xl text-gray-400 hover:text-white hover:bg-white/5 transition-all">
+                <i class="fas fa-heart text-lg"></i> <span class="hidden md:block font-semibold">Favorites</span>
+            </button>
+        </nav>
+
+        <div class="p-4 md:p-6 border-t border-white/5">
+            <div class="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Majeed" class="w-10 h-10 rounded-full bg-x-accent">
+                <div class="hidden md:block">
+                    <p class="text-sm font-bold text-white">Majeed</p>
+                    <p class="text-xs text-gray-500">Premium Plan</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+        <main class="flex-1 ml-20 md:ml-64 relative min-h-screen pb-20">
+        
+        <header class="sticky top-0 z-40 glass px-8 py-4 flex justify-between items-center">
+            <h2 id="page-title" class="text-xl font-bold text-white">Discover</h2>
+
+            <div class="relative w-full max-w-md hidden md:block">
+                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                <input type="text" id="global-search" placeholder="Search for movies, series, genres..." 
+                       class="w-full bg-black/40 border border-white/10 rounded-full py-2.5 pl-12 pr-4 text-sm focus:outline-none focus:border-x-accent focus:ring-1 focus:ring-x-accent transition-all text-white placeholder-gray-500">
+            </div>
+            
+            <button class="md:hidden text-white"><i class="fas fa-search text-xl"></i></button>
+        </header>
+
+        <div id="app-view">
+            
+            <section class="relative h-[60vh] w-full">
+                <div class="absolute inset-0">
+                    <img id="hero-img" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2025&auto=format&fit=crop" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-x-bg via-x-bg/50 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-x-bg via-transparent to-transparent"></div>
+                </div>
+                
+                <div class="absolute bottom-12 left-8 md:left-12 max-w-2xl">
+                    <span class="px-3 py-1 bg-x-accent/20 border border-x-accent/50 text-x-accent rounded text-[10px] font-bold tracking-widest uppercase mb-4 inline-block">Trending #1</span>
+                    <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-4 leading-tight">DUNE: <br> <span class="text-transparent bg-clip-text bg-gradient-to-r from-x-accent to-x-teal">PROPHECY</span></h1>
+                    <p class="text-gray-300 text-lg mb-8 line-clamp-2">In a future tailored by genetic manipulation, a young Duke leads a revolution on a desert planet to reclaim his destiny.</p>
+                    
+                    <div class="flex gap-4">
+                        <button onclick="openPlayer()" class="bg-white text-black px-8 py-3.5 rounded-xl font-bold flex items-center gap-3 hover:scale-105 transition-transform shadow-lg shadow-white/10">
+                            <i class="fas fa-play"></i> Watch Now
+                        </button>
+                        <button class="glass text-white px-8 py-3.5 rounded-xl font-bold flex items-center gap-3 hover:bg-white/10 transition-colors">
+                            <i class="fas fa-plus"></i> Add to List
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="px-8 md:px-12 -mt-10 relative z-20 mb-16">
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <button onclick="filterByGenre('Action')" class="glass h-24 rounded-xl flex flex-col items-center justify-center gap-2 hover:bg-x-accent/20 hover:border-x-accent/50 transition-all group">
+                        <i class="fas fa-fire text-2xl text-red-500 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-sm">Action</span>
+                    </button>
+                    <button onclick="filterByGenre('Sci-Fi')" class="glass h-24 rounded-xl flex flex-col items-center justify-center gap-2 hover:bg-x-accent/20 hover:border-x-accent/50 transition-all group">
+                        <i class="fas fa-rocket text-2xl text-blue-500 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-sm">Sci-Fi</span>
+                    </button>
+                    <button onclick="filterByGenre('Drama')" class="glass h-24 rounded-xl flex flex-col items-center justify-center gap-2 hover:bg-x-accent/20 hover:border-x-accent/50 transition-all group">
+                        <i class="fas fa-theater-masks text-2xl text-yellow-500 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-sm">Drama</span>
+                    </button>
+                    <button onclick="filterByGenre('Comedy')" class="glass h-24 rounded-xl flex flex-col items-center justify-center gap-2 hover:bg-x-accent/20 hover:border-x-accent/50 transition-all group">
+                        <i class="fas fa-laugh text-2xl text-green-500 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-sm">Comedy</span>
+                    </button>
+                    <button onclick="filterByGenre('Thriller')" class="glass h-24 rounded-xl flex flex-col items-center justify-center gap-2 hover:bg-x-accent/20 hover:border-x-accent/50 transition-all group">
+                        <i class="fas fa-eye text-2xl text-purple-500 group-hover:scale-110 transition-transform"></i>
+                        <span class="font-bold text-sm">Thriller</span>
+                    </button>
+                </div>
+            </section>
+
+            <section class="px-8 md:px-12 pb-20">
+                <div class="flex justify-between items-end mb-8">
+                    <h3 id="section-title" class="text-2xl font-bold text-white">Recommended For You</h3>
+                    <div class="flex gap-2">
+                        <button class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10"><i class="fas fa-chevron-left text-xs"></i></button>
+                        <button class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/10"><i class="fas fa-chevron-right text-xs"></i></button>
+                    </div>
+                </div>
+
+                <div id="content-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                    </div>
+            </section>
+
+        </div> </main>
+                          <div id="video-player" class="fixed inset-0 z-[100] bg-black hidden flex-col justify-center items-center">
+        <div class="absolute top-8 left-8 z-20">
+            <button onclick="closePlayer()" class="w-12 h-12 rounded-full bg-white/10 backdrop-blur flex items-center justify-center hover:bg-white/20 transition">
+                <i class="fas fa-arrow-left text-white"></i>
+            </button>
+        </div>
+        
+        <div class="w-full max-w-6xl aspect-video bg-gray-900 relative group overflow-hidden shadow-2xl rounded-xl border border-white/10">
+            <img id="player-bg" src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=2025" class="w-full h-full object-cover opacity-50">
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-20 h-20 rounded-full bg-x-accent flex items-center justify-center shadow-[0_0_40px_rgba(99,102,241,0.6)] cursor-pointer hover:scale-110 transition-transform">
+                    <i class="fas fa-play text-white text-3xl ml-2"></i>
+                </div>
+            </div>
+            
+            <div class="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                <div class="w-full h-1 bg-gray-700 rounded-full mb-4">
+                    <div class="w-1/3 h-full bg-x-accent rounded-full relative">
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow"></div>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center">
+                    <div class="flex gap-6 text-white">
+                        <i class="fas fa-play hover:text-x-accent cursor-pointer"></i>
+                        <i class="fas fa-undo-10 hover:text-x-accent cursor-pointer"></i>
+                        <span class="text-xs font-medium mt-1">12:45 / 1:54:30</span>
+                    </div>
+                    <div class="flex gap-4 text-white">
+                        <i class="fas fa-closed-captioning hover:text-x-accent cursor-pointer"></i>
+                        <i class="fas fa-cog hover:text-x-accent cursor-pointer"></i>
+                        <i class="fas fa-expand hover:text-x-accent cursor-pointer"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. ROBUST DATABASE (With Genres & Types)
+        const database = [
+            { id: 1, title: "Dune: Part Two", genre: "Sci-Fi", type: "movie", rating: "9.8", img: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=800" },
+            { id: 2, title: "Cyberpunk: Edgerunners", genre: "Sci-Fi", type: "series", rating: "9.5", img: "https://images.unsplash.com/photo-1605810230434-7631ac76ec81?q=80&w=800" },
+            { id: 3, title: "John Wick 4", genre: "Action", type: "movie", rating: "9.2", img: "https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=800" },
+            { id: 4, title: "The Last of Us", genre: "Drama", type: "series", rating: "9.9", img: "https://images.unsplash.com/photo-1594909122845-8059f05f4bf8?q=80&w=800" },
+            { id: 5, title: "Interstellar", genre: "Sci-Fi", type: "movie", rating: "9.7", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=800" },
+            { id: 6, title: "Succession", genre: "Drama", type: "series", rating: "9.6", img: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800" },
+            { id: 7, title: "Inception", genre: "Thriller", type: "movie", rating: "9.4", img: "https://images.unsplash.com/photo-1480796927426-f609979314bd?q=80&w=800" },
+            { id: 8, title: "The Bear", genre: "Comedy", type: "series", rating: "9.3", img: "https://images.unsplash.com/photo-1559339352-11d035aa65de?q=80&w=800" },
+            { id: 9, title: "Spider-Man 2099", genre: "Action", type: "movie", rating: "9.5", img: "https://images.unsplash.com/photo-1635805737707-575885ab0820?q=80&w=800" },
+            { id: 10, title: "Dark", genre: "Thriller", type: "series", rating: "9.7", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=800" }
+        ];
+
+        let currentView = 'home';
+        let searchQuery = '';
+        let favorites = [];
+
+        // 2. RENDER FUNCTIONS (The Grid)
+        function renderGrid(data) {
+            const grid = document.getElementById('content-grid');
+            grid.innerHTML = '';
+            
+            if(data.length === 0) {
+                grid.innerHTML = '<div class="col-span-full text-center text-gray-500 py-20">No results found in the Stream X universe.</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                grid.innerHTML += `
+                    <div onclick="openPlayer('${item.title}')" class="poster-card relative aspect-[2/3] rounded-xl overflow-hidden cursor-pointer group bg-gray-800">
+                        <img src="${item.img}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60 group-hover:opacity-90 transition-opacity"></div>
+                        
+                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur px-2 py-1 rounded text-[10px] font-bold text-x-teal border border-x-teal/30">
+                            ${item.rating}
+                        </div>
+
+                        <div class="absolute bottom-0 left-0 w-full p-4 transform translate-y-4 group-hover:translate-y-0 transition-transform">
+                            <h4 class="text-white font-bold leading-tight mb-1 text-sm">${item.title}</h4>
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs text-gray-400">${item.genre}</span>
+                                <button class="w-8 h-8 rounded-full bg-x-accent flex items-center justify-center hover:bg-white text-white hover:text-black transition">
+                                    <i class="fas fa-play text-xs ml-0.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // 3. FILTER & NAVIGATION LOGIC
+        function setView(view) {
+            currentView = view;
+            
+            // Update Active Nav Style
+            document.querySelectorAll('.nav-item').forEach(el => {
+                if(el.textContent.toLowerCase().includes(view)) {
+                    el.classList.add('bg-white/10', 'text-white');
+                    el.classList.remove('text-gray-400', 'hover:bg-white/5');
+                } else {
+                    el.classList.remove('bg-white/10', 'text-white');
+                    el.classList.add('text-gray-400', 'hover:bg-white/5');
+                }
+            });
+
+            // Logic for what to show
+            if(view === 'home') {
+                document.getElementById('section-title').innerText = "Recommended For You";
+                renderGrid(database);
+            } else if (view === 'movies') {
+                document.getElementById('section-title').innerText = "Movies";
+                renderGrid(database.filter(i => i.type === 'movie'));
+            } else if (view === 'series') {
+                document.getElementById('section-title').innerText = "Series";
+                renderGrid(database.filter(i => i.type === 'series'));
+            } else if (view === 'favorites') {
+                document.getElementById('section-title').innerText = "Your Watchlist";
+                // Simulating favorites for demo
+                renderGrid(database.slice(0, 3)); 
+            }
+        }
+
+        function filterByGenre(genre) {
+            document.getElementById('section-title').innerText = `${genre} Collection`;
+            const filtered = database.filter(item => item.genre === genre);
+            renderGrid(filtered);
+            
+            // Scroll down to grid
+            document.getElementById('content-grid').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // 4. SEARCH ENGINE (Real-time)
+        document.getElementById('global-search').addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            
+            if(query.length > 0) {
+                document.getElementById('section-title').innerText = `Results for "${query}"`;
+                const results = database.filter(item => 
+                    item.title.toLowerCase().includes(query) || 
+                    item.genre.toLowerCase().includes(query)
+                );
+                renderGrid(results);
+            } else {
+                setView(currentView); // Reset
+            }
+        });
+
+        // 5. VIDEO PLAYER LOGIC
+        function openPlayer(title = "Dune: Prophecy") {
+            const player = document.getElementById('video-player');
+            player.classList.remove('hidden');
+            player.classList.add('flex');
+            
+            // In a real app, this would load the specific video ID
+        }
+
+        function closePlayer() {
+            const player = document.getElementById('video-player');
+            player.classList.add('hidden');
+            player.classList.remove('flex');
+        }
+
+        // Initialize
+        renderGrid(database);
+
+    </script>
+</body>
+</html>
